@@ -1,14 +1,55 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://letsencrypt.org
+    email: ameyasawant20@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: nginx
+
+---
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: greet-service-ingress
- # namespace: greet-service-ns
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - srv2179062.hstgr.cloud
+        - api.meaneefy.com
+      secretName: greet-service-tls
   rules:
-    - http:
+    - host: srv2179062.hstgr.cloud
+      http:
         paths:
-          - path: /greet-service/actuator # MORE SPECIFIC PATH FIRST
+          - path: /greet-service/actuator
+            pathType: Prefix
+            backend:
+              service:
+                name: greet-service-svc
+                port:
+                  number: 10012
+          - path: /greet-service
+            pathType: Prefix
+            backend:
+              service:
+                name: greet-service-svc
+                port:
+                  number: 10001
+    - host: api.meaneefy.com
+      http:
+        paths:
+          - path: /greet-service/actuator
             pathType: Prefix
             backend:
               service:

@@ -1,0 +1,79 @@
+services:
+  postgresql:
+    image: postgres:18
+    container_name: postgresql-2
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    # Give Postgres half of the 16 GB VPS; leave 8 GB for K8s + 5 Spring pods
+    mem_limit: 8g
+    shm_size: 2g
+
+    command:
+      - postgres
+      # --- Connections & Memory ---
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - effective_cache_size=6GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=256MB
+      # --- Storage & Checkpoints (Fixes 4.4s spikes) ---
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - min_wal_size=1GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - bgwriter_lru_maxpages=1000
+      - -c
+      - bgwriter_delay=50ms
+      # --- Postgres 18 AIO & 4-vCPU Concurrency ---
+      - -c
+      - io_method=worker
+      - -c
+      - effective_io_concurrency=128
+      - -c
+      - max_worker_processes=4
+      - -c
+      - max_parallel_workers=2
+      - -c
+      - max_parallel_workers_per_gather=0
+      # --- Diagnostics (Logs any query > 200ms) ---
+      - -c
+      - log_min_duration_statement=200
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      # Note: In Postgres 18+, mounting /var/lib/postgresql is the official standard
+      - /data/postgresql:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+    stop_grace_period: 1m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

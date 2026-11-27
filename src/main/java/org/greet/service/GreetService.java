@@ -10,6 +10,7 @@ import org.greet.entity.Greet;
 import org.greet.mapper.GreetMapper;
 import org.greet.repository.GreetJpaRepository;
 import org.greet.repository.GreetRepository;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -55,7 +56,7 @@ public class GreetService {
 
 
     public List<GreetResponseDTO> getAllGreets() {
-        return greetJpaRepository.findAll()
+        return greetJpaRepository.findGreetsWithLimit(Limit.of(10))
                 .stream()
                 .map(greet -> greetMapper.toGreetResponseDTO(greet))
                 .toList();

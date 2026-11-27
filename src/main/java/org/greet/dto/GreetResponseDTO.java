@@ -12,10 +12,10 @@ import java.time.LocalDateTime;
 @Builder
 public class GreetResponseDTO {
     private String id;
-    private String header;
+    private String title;
     private String description;
     private String author;
-    private LocalDateTime time;
+    private LocalDateTime createdAt;
     private String message;
     private String error;
 }

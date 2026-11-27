@@ -10,25 +10,30 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:postgresql://192.168.29.220:5432/greet
-    username: postgres
-    password: postgres123
+    url: jdbc:postgresql://200.141.11.231:5432/greet_db
+    username: app_user
+    password: "&Mp!&I*+bXR011n4!@3z^2B#"
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: GreetHikariPool
 
-      # Connection pool sizing
-      maximum-pool-size: 100
-      minimum-idle: 5
+      # Fixed-size pool (eliminates connection-creation storms under burst load)
+      maximum-pool-size: 12
+      minimum-idle: 12                  # Changed from 2 -> keeps all 12 connections pre-warmed
 
-      # Connection lifecycle
-      connection-timeout: 30000
-      idle-timeout: 600000
-      max-lifetime: 1800000
-      keepalive-time: 300000
+      # Connection lifecycle & fast-fail timeouts
+      connection-timeout: 2000          # Changed from 5000 -> fails fast (2s) instead of piling up threads
+      validation-timeout: 1000          # Changed from 3000 -> fast dead-connection detection
+      max-lifetime: 1800000             # 30 mins (keep as-is)
+      keepalive-time: 300000            # 5 mins (keep as-is; prevents Docker/NAT idle drops)
 
-      # Connection validation
-      validation-timeout: 5000
+      # PostgreSQL JDBC Driver-level speedups
+      data-source-properties:
+        prepareThreshold: 3             # Caches server-side prepared statements after 3 executions
+        preparedStatementCacheQueries: 256
+        preparedStatementCacheSizeMiB: 5
+        reWriteBatchedInserts: true     # Rewrites multi-row INSERTs into a single fast VALUES batch
+        tcpKeepAlive: true              # OS-level socket keepalive alongside Hikari keepalive-time
 
       # PostgreSQL timezone
       connection-init-sql: SET TIME ZONE 'Asia/Kolkata'

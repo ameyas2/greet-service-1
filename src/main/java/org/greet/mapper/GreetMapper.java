@@ -18,8 +18,6 @@ public interface GreetMapper {
     GreetRequestDTO toGreetRequestDTO(Greet greet);
 
     // Entity -> Response DTO
-    @Mapping(source = "title", target = "header")
-    @Mapping(source = "createdAt", target = "time")
     @Mapping(target = "message", ignore = true)
     @Mapping(target = "error", ignore = true)
     GreetResponseDTO toGreetResponseDTO(Greet greet);

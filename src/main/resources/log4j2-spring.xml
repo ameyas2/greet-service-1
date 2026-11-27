@@ -3,7 +3,7 @@
     <Properties>
         <Property name="logPath">logs/elk-example/</Property>
         <Property name="rollingFileName">elk-example_app</Property>
-        <Property name="defaultPattern"> %d{ISO8601} %-5level ${spring:spring.application.name} ${sys:hostName} ${sys:hostAddress} %t %c{1}.%M().%L - %msg%n%throwable{short.lineNumber}</Property>
+        <Property name="defaultPattern">%d{ISO8601} %-5level ${spring:spring.application.name} ${sys:hostName} ${sys:hostAddress} [%t] %c{1} - %msg%n%throwable{short.lineNumber}</Property>
         <!--<Property name="defaultPattern"> %d{ISO8601} %-5level ${sys:hostName} ${sys:hostAddress} %t %c{1}.%M().%L - %msg%n%throwable{short.lineNumber}</Property>-->
         <Property name="logStashPattern">[%d{ISO8601}][%-5p][%-25c]%notEmpty{[%X{pipeline.id}]}%notEmpty{[%X{plugin.id}]} %m%n]</Property>
     </Properties>
@@ -23,6 +23,10 @@
         </Socket>-->
     </Appenders>
     <Loggers>
+        <!-- Shows HikariCP startup config and 30-second pool stats (total, active, idle, waiting) -->
+        <!--<Logger name="com.zaxxer.hikari" level="debug" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>-->
         <Root level="info">
             <AppenderRef ref="console" />
             <!--<AppenderRef ref="rollingFile"/>-->
